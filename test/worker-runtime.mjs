@@ -26,7 +26,9 @@ const login = await handleRequest(new Request('https://example.test/api/v1/auth/
   body: JSON.stringify({ username: 'admin', password: 'password' }),
 }), env);
 assert.equal(login.status, 503);
-assert.equal((await login.json()).code, 500001);
+const missingPassword = await login.json();
+assert.equal(missingPassword.code, 500001);
+assert.match(missingPassword.message, /未读取到 ADMIN_PASSWORD/);
 
 const passwordEnv = {
   ...env,
