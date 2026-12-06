@@ -3,7 +3,8 @@
 (() => {
   if (!document.body.classList.contains('admin-page')) return;
   const resources=['pages','comments','assets','readers','projects'];
-  const resource=location.pathname.split('/').filter(Boolean).at(-1);
+  const route=location.pathname.split('/').filter(Boolean).at(-1);
+  const resource=route==='media'?'assets':route;
   if(!resources.includes(resource)) return;
   const main=document.querySelector('.admin-main'); if(!main) return;
   main.querySelector('.admin-unavailable')?.remove();

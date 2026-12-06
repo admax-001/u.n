@@ -1,0 +1,43 @@
+/* Authentication gate and account controls for all admin routes. */
+.admin-page.admin-auth-pending .admin-sidebar,
+.admin-page.admin-auth-pending .admin-main-wrap,
+.admin-page.admin-authenticated .admin-auth-gate { visibility: hidden; }
+.admin-page .admin-auth-gate[hidden] { display: none; }
+.admin-page .admin-auth-gate {
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  padding: 22px; background: #f7f9fa; color: #242a30;
+}
+.admin-page .admin-auth-card {
+  width: min(100%, 390px); padding: 34px; border: 1px solid #e5eaed; border-radius: 9px;
+  background: #fff; box-shadow: 0 16px 48px #2939440d;
+}
+.admin-page .admin-auth-mark {
+  width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px;
+  color: #fff; font-weight: 700; background: linear-gradient(145deg, #51c8c0, #4b9ed1 72%, #6c91d4);
+}
+.admin-page .admin-auth-kicker { margin: 20px 0 7px; color: #90a0a8; font-size: 9px; letter-spacing: .12em; }
+.admin-page .admin-auth-card h1 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
+.admin-page .admin-auth-description { margin: 8px 0 23px; color: #86929a; font-size: 12px; }
+.admin-page .admin-auth-card label { display: block; margin: 14px 0 6px; color: #59656d; font-size: 11px; }
+.admin-page .admin-auth-card input {
+  width: 100%; height: 40px; padding: 0 11px; border: 1px solid #e3e8eb; border-radius: 5px;
+  color: #283138; background: #fff; outline: none;
+}
+.admin-page .admin-auth-card input:focus { border-color: #82c8d1; box-shadow: 0 0 0 3px #e9f7f8; }
+.admin-page .admin-auth-error { margin: 12px 0 0; color: #b34e4e; font-size: 11px; }
+.admin-page .admin-auth-submit {
+  width: 100%; height: 40px; margin-top: 20px; border: 0; border-radius: 5px;
+  color: #fff; background: #252d33; font-size: 12px;
+}
+.admin-page .admin-auth-submit:hover { background: #34434b; }
+.admin-page .admin-auth-submit:disabled { opacity: .6; cursor: wait; }
+.admin-page .admin-auth-footnote { margin: 14px 0 0; color: #9aa4ab; font-size: 10px; text-align: center; }
+.admin-page .admin-auth-logout {
+  position: absolute; top: 17px; right: 24px; z-index: 3; min-height: 31px; padding: 0 10px;
+  border: 1px solid #e7ecef; border-radius: 5px; background: #fff; color: #718089; font-size: 10px;
+}
+.admin-page .admin-auth-logout:hover { color: #a74b4b; border-color: #ead4d4; }
+@media (max-width: 520px) {
+  .admin-page .admin-auth-card { padding: 26px 22px; }
+  .admin-page .admin-auth-logout { top: 10px; right: 12px; }
+}

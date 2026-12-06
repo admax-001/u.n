@@ -22,7 +22,7 @@ npm run deploy:worker
 
 Configure D1 binding `DB`, apply the SQL migrations, and set Worker secrets before use. See the [Worker setup, admin initialization, and troubleshooting guide](docs/cloudflare-worker-deployment.md).
 
-The admin login page is available at `/admin/` after deployment. Initialize the first administrator with `ADMIN_BOOTSTRAP_TOKEN`; remove the token after setup. Admin user management, content modules, site settings, feature switches, tools, and maintenance use the Worker API and D1.
+The admin login page is available at `/admin/` after deployment. For the test-stage single-password login, set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` as Worker secrets. Admin content, site settings, feature switches, tools, and maintenance use the Worker API and D1.
 
 ## In-site Markdown editor
 

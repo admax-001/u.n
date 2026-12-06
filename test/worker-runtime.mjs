@@ -28,6 +28,49 @@ const login = await handleRequest(new Request('https://example.test/api/v1/auth/
 assert.equal(login.status, 503);
 assert.equal((await login.json()).code, 500001);
 
+const passwordEnv = {
+  ...env,
+  ADMIN_PASSWORD: 'local-test-password',
+  ADMIN_SESSION_SECRET: 'test-session-secret-that-is-at-least-32-chars',
+  DB: {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            first: async () => sql.includes('RETURNING attempts') ? { attempts: 1 } : null,
+          };
+        },
+      };
+    },
+  },
+};
+const passwordLogin = await handleRequest(new Request('https://example.test/api/v1/auth/login', {
+  method: 'POST',
+  headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ password: passwordEnv.ADMIN_PASSWORD }),
+}), passwordEnv);
+assert.equal(passwordLogin.status, 200);
+assert.equal((await passwordLogin.json()).data.authMode, 'environment');
+const sessionCookie = passwordLogin.headers.get('Set-Cookie');
+assert.match(sessionCookie, /Path=\/api\/v1\//);
+const adminCookie = sessionCookie.split(';', 1)[0];
+const rejectedPassword = await handleRequest(new Request('https://example.test/api/v1/auth/login', {
+  method: 'POST',
+  headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ password: 'wrong-local-password' }),
+}), passwordEnv);
+assert.equal(rejectedPassword.status, 401);
+const adminMe = await handleRequest(new Request('https://example.test/api/v1/auth/me', {
+  headers: { Origin: 'https://example.test', Cookie: adminCookie },
+}), passwordEnv);
+assert.equal(adminMe.status, 200);
+assert.equal((await adminMe.json()).data.authMode, 'environment');
+passwordEnv.ADMIN_PASSWORD = 'rotated-local-test-password';
+const invalidatedMe = await handleRequest(new Request('https://example.test/api/v1/auth/me', {
+  headers: { Origin: 'https://example.test', Cookie: adminCookie },
+}), passwordEnv);
+assert.equal(invalidatedMe.status, 401);
+
 const routes = [
   '/api/chat',
   '/api/admin/stats',
@@ -88,5 +131,13 @@ const editorLogout = await handleRequest(new Request('https://example.test/api/e
 }), editorEnv);
 assert.equal(editorLogout.status, 200);
 assert.match(editorLogout.headers.get('Set-Cookie') || '', /canvas_editor=.*Max-Age=0/);
+
+const adminLogout = await handleRequest(new Request('https://example.test/api/v1/auth/logout', {
+  method: 'POST',
+  headers: { Origin: 'https://example.test' },
+}), passwordEnv);
+assert.equal(adminLogout.status, 200);
+assert.match(adminLogout.headers.get('Set-Cookie') || '', /Path=\/api\/v1\//);
+assert.match(adminLogout.headers.get('Set-Cookie') || '', /Path=\/api\/v1\/auth/);
 
 console.log('Worker runtime routing tests passed.');

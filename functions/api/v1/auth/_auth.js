@@ -87,6 +87,10 @@ function secureCookie(request) {
   return new URL(request.url).protocol === 'https:' ? '; Secure' : '';
 }
 
+function sessionSigningSecret(env, id) {
+  return id === 0 ? `${env.ADMIN_SESSION_SECRET}:${env.ADMIN_PASSWORD}` : env.ADMIN_SESSION_SECRET;
+}
+
 export async function createSessionCookie(env, request, user) {
   if (typeof env.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32) {
     throw new Error('ADMIN_SESSION_SECRET must contain at least 32 characters');
@@ -94,11 +98,15 @@ export async function createSessionCookie(env, request, user) {
   const expires = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
   const nonce = base64url(crypto.getRandomValues(new Uint8Array(18)));
   const payload = `${user.id}.${expires}.${nonce}`;
-  const signature = base64url(await hmac(env.ADMIN_SESSION_SECRET, payload));
-  return `${COOKIE_NAME}=${payload}.${signature}; Path=/api/v1/auth; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Strict${secureCookie(request)}`;
+  const signature = base64url(await hmac(sessionSigningSecret(env, Number(user.id)), payload));
+  return `${COOKIE_NAME}=${payload}.${signature}; Path=/api/v1/; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Strict${secureCookie(request)}`;
 }
 
 export function clearSessionCookie(request) {
+  return `${COOKIE_NAME}=; Path=/api/v1/; Max-Age=0; HttpOnly; SameSite=Strict${secureCookie(request)}`;
+}
+
+export function clearLegacySessionCookie(request) {
   return `${COOKIE_NAME}=; Path=/api/v1/auth; Max-Age=0; HttpOnly; SameSite=Strict${secureCookie(request)}`;
 }
 
@@ -116,12 +124,17 @@ export async function getAdminSession(request, env) {
   const id = Number(idText);
   const expires = Number(expiresText);
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(expires) || expires <= now || expires > now + SESSION_SECONDS + 60 || !nonce) return null;
+  if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(expires) || expires <= now || expires > now + SESSION_SECONDS + 60 || !nonce) return null;
+  if (id === 0 && (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length < 8 || env.ADMIN_PASSWORD.length > 256)) return null;
   try {
-    const expected = await hmac(env.ADMIN_SESSION_SECRET, `${id}.${expires}.${nonce}`);
+    const expected = await hmac(sessionSigningSecret(env, id), `${id}.${expires}.${nonce}`);
     if (!equalBytes(expected, fromBase64url(signatureText))) return null;
+    if (id === 0) {
+      return { id: 0, username: '环境管理员', authMode: 'environment' };
+    }
     const db = requireDb(env);
-    return await db.prepare('SELECT id, username FROM admin_users WHERE id = ? AND is_admin = 1 LIMIT 1').bind(id).first();
+    const user = await db.prepare('SELECT id, username FROM admin_users WHERE id = ? AND is_admin = 1 LIMIT 1').bind(id).first();
+    return user ? { ...user, authMode: 'database' } : null;
   } catch (_) { return null; }
 }
 

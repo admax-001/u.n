@@ -49,6 +49,11 @@
       api('/api/v1/admin/users?page_size=100'),
       api('/api/v1/auth/me'),
     ]);
+    if (me.authMode === 'environment') {
+      content.innerHTML = '<p class="admin-crud-message">当前使用 Worker Secret 单密码登录。请在 Cloudflare Worker → Settings → Variables and Secrets 中修改 ADMIN_PASSWORD；用户密码不在此页面保存。</p>';
+      setStatus('环境变量密码模式');
+      return;
+    }
     content.innerHTML = `<form class="admin-crud-form" id="user-form">
       ${field('用户名', 'username', '', 'text')}
       ${field('密码（新建至少 12 位；编辑时留空表示不变）', 'password', '', 'password')}

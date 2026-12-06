@@ -14,13 +14,11 @@
       <p class="admin-auth-kicker">CANVAS ADMIN</p>
       <h1 id="admin-auth-title">管理员登录</h1>
       <p class="admin-auth-description">登录后访问站点管理控制台。</p>
-      <label for="admin-auth-username">用户名</label>
-      <input id="admin-auth-username" name="username" autocomplete="username" required maxlength="48" spellcheck="false">
       <label for="admin-auth-password">密码</label>
       <input id="admin-auth-password" name="password" type="password" autocomplete="current-password" required maxlength="256">
       <p class="admin-auth-error" id="admin-auth-error" role="alert" hidden></p>
       <button class="admin-auth-submit" id="admin-auth-submit" type="submit">登录后台</button>
-      <p class="admin-auth-footnote">使用已配置的管理员账号；此处不会保存密码。</p>
+      <p class="admin-auth-footnote">密码来自 Worker Secret：ADMIN_PASSWORD。登录会话仍使用 ADMIN_SESSION_SECRET；编辑器密码与此处独立。</p>
     </form>`;
   document.body.append(root);
 
@@ -45,7 +43,7 @@
       }
     } catch (_) { /* Keep the login form available if the network is unavailable. */ }
     setAuthenticated(false);
-    document.getElementById('admin-auth-username')?.focus();
+    document.getElementById('admin-auth-password')?.focus();
   }
 
   form.addEventListener('submit', async event => {
@@ -53,7 +51,6 @@
     message.hidden = true;
     submit.disabled = true;
     submit.textContent = '正在验证…';
-    const username = document.getElementById('admin-auth-username').value.trim();
     const password = document.getElementById('admin-auth-password').value;
     try {
       const response = await fetch('/api/v1/auth/login', {
@@ -61,7 +58,7 @@
         credentials: 'same-origin',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ password }),
       });
       const result = await response.json();
       if (!response.ok || result?.code !== 0) throw new Error(result?.message || '登录失败，请检查账号密码。');
@@ -88,7 +85,7 @@
     } finally {
       setAuthenticated(false);
       account.disabled = false;
-      document.getElementById('admin-auth-username')?.focus();
+      document.getElementById('admin-auth-password')?.focus();
     }
   });
   document.querySelector('.admin-main')?.prepend(account);

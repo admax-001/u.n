@@ -1,0 +1,157 @@
+/* Scheme A — Canvas admin: white, cool gray, restrained ink and cyan-blue accents. */
+.admin-page {
+  --admin-paper: #fff;
+  --admin-canvas: #fff;
+  --admin-sidebar: #f8fafb;
+  --admin-panel: #fff;
+  --admin-panel-soft: #fbfcfd;
+  --admin-border: #e8edf0;
+  --admin-border-strong: #d7e0e5;
+  --admin-text: #242a30;
+  --admin-muted: #727d86;
+  --admin-faint: #9aa4ac;
+  --admin-accent: #38aebe;
+  --admin-accent-strong: #268da7;
+  --admin-accent-wash: #eaf7f9;
+  --admin-blue: #548bd2;
+  --admin-success: #3c9b78;
+  --admin-danger: #c56c6c;
+  color: var(--admin-text);
+  background: var(--admin-canvas);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.admin-page *, .admin-page *::before, .admin-page *::after { box-sizing: border-box; }
+.admin-page a { text-decoration: none; }
+.admin-page button, .admin-page input, .admin-page select { font: inherit; }
+.admin-page button { cursor: pointer; }
+.admin-page :focus-visible { outline: 3px solid #65c4d255; outline-offset: 2px; }
+.admin-page .admin-sidebar { background: var(--admin-sidebar); border-color: var(--admin-border); }
+.admin-page .admin-brand { color: var(--admin-text); }
+.admin-page .admin-brand strong span { color: var(--admin-accent-strong); }
+.admin-page .admin-logo { background: linear-gradient(145deg, #51c8c0, #4b9ed1 72%, #6c91d4); }
+.admin-page .admin-collapse,
+.admin-page .admin-refresh,
+.admin-page .admin-module-back,
+.admin-page .admin-module-search,
+.admin-page .range-select-label select {
+  border-color: var(--admin-border);
+  background: var(--admin-paper);
+  color: var(--admin-muted);
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.admin-page .admin-collapse:hover,
+.admin-page .admin-refresh:hover,
+.admin-page .admin-module-back:hover { color: var(--admin-accent-strong); border-color: #b7dce1; background: #f8fcfc; }
+.admin-page .admin-nav-group-title { color: #99a3ab; font-size: 9px; letter-spacing: .06em; }
+.admin-page .admin-nav-link { color: #6f7a83; border-radius: 6px; transition: background .16s ease, color .16s ease; }
+.admin-page .admin-nav-link:hover { color: var(--admin-text); background: #eef3f5; }
+.admin-page .admin-nav-link.active { color: #247f91; background: #e8f4f6; font-weight: 600; }
+.admin-page .admin-nav-link.active .admin-nav-icon { color: var(--admin-accent-strong); }
+.admin-page .admin-nav-icon { color: #8d99a2; }
+.admin-page .admin-side-bottom { border-color: var(--admin-border); }
+.admin-page .admin-side-status { color: var(--admin-faint); }
+.admin-page .admin-side-status i,
+.admin-page .admin-live-badge i,
+.admin-page .status-green { background: var(--admin-success); box-shadow: 0 0 0 3px #e9f5ef; }
+.admin-page .admin-main { color: var(--admin-text); }
+.admin-page .admin-breadcrumb,
+.admin-page .admin-section-heading p,
+.admin-page .chart-heading p { color: var(--admin-faint); }
+.admin-page .admin-breadcrumb a { color: var(--admin-muted); }
+.admin-page .admin-breadcrumb a:hover { color: var(--admin-accent-strong); }
+.admin-page .admin-welcome h1,
+.admin-page .admin-module-header h1 { color: var(--admin-text); font-weight: 590; letter-spacing: -.035em; }
+.admin-page .admin-live-badge { border-color: #e1efea; background: #fbfefc; color: #698478; }
+.admin-page .admin-demo-notice { color: #697984; background: #f6fbfc; border-color: #e3eff1; }
+.admin-page .admin-demo-notice > span:first-child { color: var(--admin-accent-strong); }
+.admin-page .admin-demo-notice code { color: #536974; }
+.admin-page .admin-overview-card,
+.admin-page .admin-quick-card,
+.admin-page .admin-chart-card,
+.admin-page .admin-table-wrap,
+.admin-page .admin-unavailable {
+  background: var(--admin-panel);
+  border-color: var(--admin-border);
+  border-radius: 7px;
+  box-shadow: none;
+}
+.admin-page .admin-overview-card:hover,
+.admin-page .admin-quick-card:hover,
+.admin-page .admin-chart-card:hover { border-color: var(--admin-border-strong); background: #fff; }
+.admin-page .admin-overview-card > strong { color: var(--admin-text); font-weight: 590; }
+.admin-page .admin-card-label,
+.admin-page .admin-quick-card .quick-card-title strong,
+.admin-page .admin-section-heading h2,
+.admin-page .chart-heading h2 { color: #30373d; }
+.admin-page .admin-overview-card > small,
+.admin-page .quick-card-title small { color: var(--admin-faint); }
+.admin-page .metric-up { color: var(--admin-success); }
+.admin-page .quick-icon { background: #f0f6f7; color: #548c97; }
+.admin-page .quick-buttons a,
+.admin-page .quick-buttons button {
+  min-height: 28px;
+  border-color: var(--admin-border);
+  border-radius: 5px;
+  background: #fff;
+  color: #63717a;
+  transition: color .15s ease, border-color .15s ease, background .15s ease;
+}
+.admin-page .quick-buttons a:hover,
+.admin-page .quick-buttons button:hover { color: var(--admin-accent-strong); border-color: #b9dce1; background: #f7fcfc; }
+.admin-page .quick-buttons .quick-primary,
+.admin-page .admin-module-primary { background: #252d33; border-color: #252d33; color: #fff; }
+.admin-page .quick-buttons .quick-primary:hover,
+.admin-page .admin-module-primary:hover { background: #34434b; border-color: #34434b; color: #fff; }
+.admin-page .admin-stat-grid { border-color: var(--admin-border); background: #fff; }
+.admin-page .admin-stat { border-color: #edf1f3; }
+.admin-page .admin-stat-label,
+.admin-page .admin-stat-icon { color: #89949c; }
+.admin-page .admin-stat-value { color: #384149; font-weight: 570; }
+.admin-page .stats-period,
+.admin-page .chart-total { color: var(--admin-faint); }
+.admin-page .admin-chart-card { border-radius: 7px; }
+.admin-page .chart-grid-line { stroke: #edf2f4; }
+.admin-page .chart-axis-label,
+.admin-page .chart-axis { color: #96a1a8; fill: #96a1a8; }
+.admin-page .trend-line { stroke: var(--admin-blue); }
+.admin-page .trend-line.views { stroke: #aab8c0; }
+.admin-page .trend-point.visit { fill: var(--admin-blue); }
+.admin-page .trend-point.view { fill: #aab8c0; }
+.admin-page .legend-blue { background: var(--admin-blue); }
+.admin-page .legend-slate { background: #aab8c0; }
+.admin-page .category-legend button { color: #75818a; }
+.admin-page .category-legend button strong { color: #465159; }
+.admin-page .admin-module-toolbar { gap: 12px; }
+.admin-page .admin-module-search:focus-within { border-color: #82c8d1; box-shadow: 0 0 0 3px #e9f7f8; }
+.admin-page .admin-module-search input { color: var(--admin-text); }
+.admin-page .admin-module-search input::placeholder { color: #a3adb4; }
+.admin-page .admin-data-table th { background: #f8fafb; color: #74818a; border-color: var(--admin-border); }
+.admin-page .admin-data-table td { color: #68757e; border-color: #edf1f3; }
+.admin-page .admin-data-table td strong { color: #303940; }
+.admin-page .admin-data-table td small { color: #98a3aa; }
+.admin-page .admin-chip { background: #edf6f7; color: #57818a; }
+.admin-page .admin-state { background: #edf6f1; color: #4b8a6e; }
+.admin-page .admin-row-action { color: var(--admin-accent-strong); }
+.admin-page .admin-module-note,
+.admin-page .admin-unavailable-label { color: #8b979f; }
+.admin-page .admin-unavailable-icon { color: var(--admin-accent-strong); background: var(--admin-accent-wash); }
+.admin-page .admin-unavailable h2 { color: #303940; }
+.admin-page .admin-unavailable p { color: #77838c; }
+.admin-page .admin-module-empty { color: #8b969e; }
+.admin-page .admin-module-empty strong { color: #59656d; }
+.admin-page .admin-footer { color: #98a3aa; border-color: #edf1f3; }
+.admin-page .admin-mobile-head { border-color: var(--admin-border); }
+.admin-page .admin-mobile-backdrop { background: #27343d55; }
+.admin-page .admin-toast { background: #28343b; box-shadow: 0 8px 26px #1f303a20; }
+.admin-page .admin-sidebar-collapsed .admin-sidebar { border-right-color: var(--admin-border); }
+@media (max-width: 760px) {
+  .admin-page .admin-sidebar { box-shadow: 10px 0 30px #21323c12; }
+  .admin-page .admin-mobile-head { background: #fff; }
+  .admin-page .admin-data-table tr { border-color: var(--admin-border); background: #fff; }
+  .admin-page .admin-module-primary { border-radius: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-page *, .admin-page *::before, .admin-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

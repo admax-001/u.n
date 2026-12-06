@@ -29,7 +29,7 @@ The project deploys as one Cloudflare Worker. The Worker serves the generated `d
 
    ```sh
    npx wrangler secret put ADMIN_SESSION_SECRET
-   npx wrangler secret put ADMIN_BOOTSTRAP_TOKEN
+   npx wrangler secret put ADMIN_PASSWORD
    npx wrangler secret put EDITOR_PASSWORD
    npx wrangler secret put EDITOR_SESSION_SECRET
    npx wrangler secret put GITHUB_TOKEN
@@ -37,7 +37,7 @@ The project deploys as one Cloudflare Worker. The Worker serves the generated `d
    npx wrangler secret put GITHUB_REPO
    ```
 
-   `ADMIN_SESSION_SECRET` must contain at least 32 characters. `ADMIN_BOOTSTRAP_TOKEN` is one-time setup only. The editor credentials and GitHub values serve `/editor/`; they are distinct from the `/admin/` account credentials. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` only if using the OpenRouter AI provider. The config declares the Workers AI binding `AI`; configure `CF_AI_MODEL` if using that provider. `CLOUDFLARE_WORKER_DEPLOY_HOOK` is optional and only needed when Worker Builds does not already redeploy on GitHub commits.
+   `ADMIN_PASSWORD` is the single password entered at `/admin/` and must contain 8–256 characters. `ADMIN_SESSION_SECRET` must contain at least 32 characters to sign login cookies. D1 is still required for login rate limiting and admin APIs. The editor credentials and GitHub values serve `/editor/`; they are distinct from `/admin/`. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` only if using the OpenRouter AI provider. The config declares the Workers AI binding `AI`; configure `CF_AI_MODEL` if using that provider. `CLOUDFLARE_WORKER_DEPLOY_HOOK` is optional and only needed when Worker Builds does not already redeploy on GitHub commits.
 
    Optional Worker AI model and deploy hook secrets:
 
@@ -56,20 +56,7 @@ The project deploys as one Cloudflare Worker. The Worker serves the generated `d
 
    The Worker entry point is `src/index.js`; Wrangler configuration declares the `ASSETS` static asset binding and the `DB` D1 binding. Do not run `wrangler pages deploy` for this single-Worker deployment.
 
-## Initialize the admin account
-
-Use the deployed Worker origin over HTTPS. Submit a same-origin `POST /api/v1/auth/bootstrap` request with:
-
-- `Authorization: Bearer <ADMIN_BOOTSTRAP_TOKEN>`
-- JSON body `{"username":"...","password":"..."}`
-
-The endpoint creates the first admin in the bound D1 database and sets the session cookie. After successful initialization, remove the bootstrap secret:
-
-```sh
-npx wrangler secret delete ADMIN_BOOTSTRAP_TOKEN
-```
-
-Then visit `/admin/` and log in with the account just created. The `/editor/` login uses `EDITOR_PASSWORD` and publishes through the configured GitHub repository; it does not use the D1 admin password.
+Visit `/admin/` and enter the value configured as `ADMIN_PASSWORD`. The login is a single-password test-stage mode; it does not require creating a D1 admin account. The `/editor/` login uses `EDITOR_PASSWORD` and publishes through the configured GitHub repository.
 
 ## Admin capabilities and limitations
 
@@ -77,8 +64,8 @@ Admin CRUD, user accounts, site settings, built-in feature switches, health chec
 
 ## Troubleshooting
 
-- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_SESSION_SECRET`, its 32-character minimum, and that the secret was deployed to the same Worker environment.
+- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (at least 32 characters), D1 binding, migrations, and that the secrets were deployed to the same Worker environment.
 - Login returns `500`: verify the `DB` binding and that all migrations completed against that exact database.
-- Login returns `401`: bootstrap the admin if this database is new, or verify its username/password.
+- Login returns `401`: verify the `ADMIN_PASSWORD` secret in the active Worker environment.
 - `/api/...` returns `404`: check that the deployed Worker uses `src/index.js` and the current Wrangler config.
 - `/editor/` reports missing configuration: configure `EDITOR_PASSWORD` and `EDITOR_SESSION_SECRET`; article publishing additionally needs GitHub secrets and repository write permission.
