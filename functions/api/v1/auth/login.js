@@ -6,7 +6,8 @@ import { compareSecret, createSessionCookie, error, isLoginRateLimited, json, me
 export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return methodNotAllowed('POST');
   if (!sameOrigin(request)) return error(ERROR_CODES.FORBIDDEN, '只允许本站同源请求。', 403);
-  if (typeof env?.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32) {
+  const hasEnvironmentPassword = typeof env?.ADMIN_PASSWORD === 'string';
+  if (!hasEnvironmentPassword && (typeof env?.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32)) {
     return error(ERROR_CODES.SERVER_ERROR, '请配置至少 32 个字符的 ADMIN_SESSION_SECRET。', 503);
   }
 

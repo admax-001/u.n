@@ -88,11 +88,17 @@ function secureCookie(request) {
 }
 
 function sessionSigningSecret(env, id) {
-  return id === 0 ? `${env.ADMIN_SESSION_SECRET}:${env.ADMIN_PASSWORD}` : env.ADMIN_SESSION_SECRET;
+  return id === 0
+    ? `${env.ADMIN_SESSION_SECRET || 'admin-password-session'}:${env.ADMIN_PASSWORD}`
+    : env.ADMIN_SESSION_SECRET;
 }
 
 export async function createSessionCookie(env, request, user) {
-  if (typeof env.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32) {
+  const isEnvironmentLogin = Number(user.id) === 0;
+  if (isEnvironmentLogin && (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length < 8 || env.ADMIN_PASSWORD.length > 256)) {
+    throw new Error('ADMIN_PASSWORD must contain 8 to 256 characters');
+  }
+  if (!isEnvironmentLogin && (typeof env.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32)) {
     throw new Error('ADMIN_SESSION_SECRET must contain at least 32 characters');
   }
   const expires = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
@@ -116,7 +122,6 @@ function getCookie(request) {
 }
 
 export async function getAdminSession(request, env) {
-  if (typeof env?.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32) return null;
   const token = getCookie(request);
   const parts = token.split('.');
   if (parts.length !== 4) return null;
@@ -126,6 +131,7 @@ export async function getAdminSession(request, env) {
   const now = Math.floor(Date.now() / 1000);
   if (!Number.isSafeInteger(id) || id < 0 || !Number.isSafeInteger(expires) || expires <= now || expires > now + SESSION_SECONDS + 60 || !nonce) return null;
   if (id === 0 && (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length < 8 || env.ADMIN_PASSWORD.length > 256)) return null;
+  if (id !== 0 && (typeof env?.ADMIN_SESSION_SECRET !== 'string' || env.ADMIN_SESSION_SECRET.length < 32)) return null;
   try {
     const expected = await hmac(sessionSigningSecret(env, id), `${id}.${expires}.${nonce}`);
     if (!equalBytes(expected, fromBase64url(signatureText))) return null;
@@ -152,7 +158,9 @@ async function hashIp(request, secret) {
 export async function isLoginRateLimited(request, env) {
   const db = requireDb(env);
   const now = Date.now();
-  const ipHash = await hashIp(request, env.ADMIN_SESSION_SECRET);
+  const rateLimitSecret = env.ADMIN_SESSION_SECRET || env.ADMIN_PASSWORD;
+  if (typeof rateLimitSecret !== 'string' || !rateLimitSecret) throw new Error('An admin secret is required for login rate limiting');
+  const ipHash = await hashIp(request, rateLimitSecret);
   const row = await db.prepare(`
     INSERT INTO auth_attempts (ip_hash, window_started_at, attempts)
     VALUES (?, ?, 1)

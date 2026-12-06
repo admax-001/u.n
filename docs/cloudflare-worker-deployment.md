@@ -28,7 +28,6 @@ The project deploys as one Cloudflare Worker. The Worker serves the generated `d
 4. Configure Worker secrets. Wrangler prompts for each value; do not put secrets in `wrangler.toml`, source, build output, or command-line arguments:
 
    ```sh
-   npx wrangler secret put ADMIN_SESSION_SECRET
    npx wrangler secret put ADMIN_PASSWORD
    npx wrangler secret put EDITOR_PASSWORD
    npx wrangler secret put EDITOR_SESSION_SECRET
@@ -37,7 +36,7 @@ The project deploys as one Cloudflare Worker. The Worker serves the generated `d
    npx wrangler secret put GITHUB_REPO
    ```
 
-   `ADMIN_PASSWORD` is the single password entered at `/admin/` and must contain 8–256 characters. `ADMIN_SESSION_SECRET` must contain at least 32 characters to sign login cookies. D1 is still required for login rate limiting and admin APIs. The editor credentials and GitHub values serve `/editor/`; they are distinct from `/admin/`. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` only if using the OpenRouter AI provider. The config declares the Workers AI binding `AI`; configure `CF_AI_MODEL` if using that provider. `CLOUDFLARE_WORKER_DEPLOY_HOOK` is optional and only needed when Worker Builds does not already redeploy on GitHub commits.
+   `ADMIN_PASSWORD` is the single password entered at `/admin/` and must contain 8–256 characters. In this test-stage mode it also signs the session, so no separate `ADMIN_SESSION_SECRET` is required. D1 is still required for login rate limiting and admin APIs. For D1 account authentication, configure `ADMIN_SESSION_SECRET` with at least 32 characters. The editor credentials and GitHub values serve `/editor/`; they are distinct from `/admin/`. Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` only if using the OpenRouter AI provider. The config declares the Workers AI binding `AI`; configure `CF_AI_MODEL` if using that provider. `CLOUDFLARE_WORKER_DEPLOY_HOOK` is optional and only needed when Worker Builds does not already redeploy on GitHub commits.
 
    Optional Worker AI model and deploy hook secrets:
 
@@ -64,7 +63,7 @@ Admin CRUD, user accounts, site settings, built-in feature switches, health chec
 
 ## Troubleshooting
 
-- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` (at least 32 characters), D1 binding, migrations, and that the secrets were deployed to the same Worker environment.
+- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_PASSWORD` (8–256 characters), D1 binding, migrations, and that the secret was deployed to the same Worker environment. `ADMIN_SESSION_SECRET` is only required for D1 account authentication.
 - Login returns `500`: verify the `DB` binding and that all migrations completed against that exact database.
 - Login returns `401`: verify the `ADMIN_PASSWORD` secret in the active Worker environment.
 - `/api/...` returns `404`: check that the deployed Worker uses `src/index.js` and the current Wrangler config.

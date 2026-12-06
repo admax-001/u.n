@@ -31,7 +31,6 @@ assert.equal((await login.json()).code, 500001);
 const passwordEnv = {
   ...env,
   ADMIN_PASSWORD: 'local-test-password',
-  ADMIN_SESSION_SECRET: 'test-session-secret-that-is-at-least-32-chars',
   DB: {
     prepare(sql) {
       return {
