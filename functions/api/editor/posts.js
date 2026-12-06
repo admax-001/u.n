@@ -1,5 +1,6 @@
 'use strict';
 import { json, isSameOrigin, hasEditorSession, readRateLimited } from './_auth.js';
+import { featureEnabled } from '../v1/admin/_plugins.js';
 
 const MAX_BODY_BYTES = 60_000;
 const MAX_MARKDOWN = 40_000;
@@ -22,6 +23,11 @@ async function githubRequest(url, token, options = {}) {
 }
 export async function onRequestPost({ request, env }) {
   if (!isSameOrigin(request)) return json({ error: '只接受本站同源请求。' }, 403);
+  try {
+    if (!await featureEnabled(env, 'markdown-editor')) return json({ error: 'Markdown 编辑器已由管理员停用。' }, 503);
+  } catch (_) {
+    return json({ error: '编辑器功能状态不可用，请检查 D1 绑定和迁移。' }, 503);
+  }
   if (!await hasEditorSession(request, env)) return json({ error: '编辑器登录已过期，请重新登录。' }, 401);
   if (readRateLimited(request, 'editor-save', 20)) return json({ error: '保存过于频繁，请稍后重试。' }, 429);
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ error: '请求必须使用 application/json。' }, 415);
@@ -67,13 +73,14 @@ export async function onRequestPost({ request, env }) {
   }
   const commitResult = await writeResponse.json();
   let deployTriggered = false;
-  if (env.CLOUDFLARE_PAGES_DEPLOY_HOOK) {
+  const deployHook = env.CLOUDFLARE_WORKER_DEPLOY_HOOK || env.CLOUDFLARE_PAGES_DEPLOY_HOOK;
+  if (deployHook) {
     try {
-      const deployResponse = await fetch(env.CLOUDFLARE_PAGES_DEPLOY_HOOK, { method: 'POST', signal: AbortSignal.timeout(10_000) });
+      const deployResponse = await fetch(deployHook, { method: 'POST', signal: AbortSignal.timeout(10_000) });
       deployTriggered = deployResponse.ok;
     } catch (_) { deployTriggered = false; }
   }
-  return json({ saved: true, path: filePath, commit: commitResult.commit?.html_url || '', deployTriggered, message: deployTriggered ? '文章已保存，Cloudflare Pages 已收到部署触发。' : '文章已提交到 GitHub。若仓库已连接 Cloudflare Pages，提交会自动触发构建；否则请配置 Pages Deploy Hook。' });
+  return json({ saved: true, path: filePath, commit: commitResult.commit?.html_url || '', deployTriggered, message: deployTriggered ? '文章已保存，Cloudflare Worker 已收到部署触发。' : '文章已提交到 GitHub。若仓库已连接 Cloudflare Workers Builds，提交会自动触发部署；否则请配置 Worker 部署 Hook 或手动重新部署。' });
 }
 export function onRequest({ request, env }) {
   if (request.method !== 'POST') return json({ error: '仅支持 POST 请求。' }, 405, { Allow: 'POST' });

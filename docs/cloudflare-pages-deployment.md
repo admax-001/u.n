@@ -1,6 +1,6 @@
-# Cloudflare Pages 部署（含后台与 Pages Functions）
+# Legacy: Cloudflare Pages deployment
 
-本仓库使用 Cloudflare Pages，不是可直接通过 `wrangler deploy` 发布的单一 Worker 脚本。构建会输出静态网站到 `dist/`；仓库根目录的 `functions/` 由 Pages 作为 Pages Functions 路由，与 `/admin/` 静态后台页面一起部署。请勿使用 `npx wrangler deploy`。
+此文档仅供仍在使用旧 Pages 项目的部署参考。当前推荐部署方式是 Cloudflare Worker + Static Assets；请使用 [Worker 部署说明](./cloudflare-worker-deployment.md)。Pages 项目中的 D1 与 Worker 的 D1 绑定是独立配置。
 
 ## Cloudflare Pages 项目设置
 

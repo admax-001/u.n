@@ -12,17 +12,17 @@ const posts = JSON.parse(match[1]);
 const esc = value => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[ch]);
 const modules = [
   { id:'posts', title:'文章', icon:'▤', description:'查看站点中构建发布的 Markdown 文章。', available:true },
-  { id:'pages', title:'页面', icon:'▧', description:'当前项目尚无独立页面内容模型；现有编辑器只支持文章。', available:false },
-  { id:'comments', title:'评论', icon:'▱', description:'当前项目没有评论存储或审核 API，因此这里不会显示虚构评论。', available:false },
-  { id:'media', title:'媒体库', icon:'▧', description:'当前项目使用静态资源构建，没有后台上传或媒体索引 API。', available:false },
-  { id:'categories', title:'分类', icon:'▦', description:'分类���文章 frontmatter 标签汇总生成；可在文章编辑器中调整标签。', available:true },
+  { id:'pages', title:'页面', icon:'▧', description:'管理 D1 中的独立页面内容。', available:true },
+  { id:'comments', title:'评论', icon:'▱', description:'查看、审核和清理评论记录。', available:true },
+  { id:'media', title:'媒体库', icon:'▧', description:'管理外部 HTTPS 媒体资源元数据；文件本身保存在外部存储。', available:true },
+  { id:'categories', title:'分类', icon:'▦', description:'分类由文章 frontmatter 标签汇总生成；可在文章编辑器中调整标签。', available:true },
   { id:'tags', title:'标签', icon:'#', description:'标签由文章 frontmatter 生成；要修改请编辑对应文章。', available:true },
-  { id:'users', title:'用户', icon:'♙', description:'当前项目是单管理员静态博客，没有用户、角色或权限管理系统。', available:false },
-  { id:'appearance', title:'外观', icon:'◐', description:'外观由 src/site.css 与构建脚本管理，线上视觉修改需提交代码并重新构建。', available:false },
-  { id:'plugins', title:'插件', icon:'⊞', description:'当前项目没有插件加载或插件管理机制。', available:false },
-  { id:'tools', title:'工具', icon:'⌘', description:'当前没有额外的后台维护工具 API。可使用仓库中的 npm build 构建站点。', available:false },
-  { id:'settings', title:'设置', icon:'⚙', description:'站点配置目前由仓库代码和 Cloudflare Pages 环境变量管理。', available:false },
-  { id:'maintenance', title:'维护', icon:'⌁', description:'静态托管环境不提供服务器维护、日志或缓存管理接口。', available:false }
+  { id:'users', title:'用户', icon:'♙', description:'管理拥有后台访问权限的管理员账户。', available:true },
+  { id:'appearance', title:'外观', icon:'◐', description:'调整站点主题颜色。', available:true },
+  { id:'plugins', title:'插件', icon:'⊞', description:'启用或停用项目内置功能组件。', available:true },
+  { id:'tools', title:'工具', icon:'⌘', description:'检查服务状态并导出站点数据。', available:true },
+  { id:'settings', title:'设置', icon:'⚙', description:'管理公开站点名称与描述。', available:true },
+  { id:'maintenance', title:'维护', icon:'⌁', description:'查看 D1 状态并清理过期统计记录。', available:true }
 ];
 const navGroups = [
   { title:'内容管理', ids:['dashboard','posts','pages','comments','media','categories','tags'] },

@@ -34,6 +34,10 @@ export async function makeSessionCookie(env, request) {
   const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
   return `canvas_editor=${payload}.${signature}; Path=/api/editor; Max-Age=${SESSION_SECONDS}; HttpOnly; SameSite=Strict${secure}`;
 }
+export function clearEditorSessionCookie(request) {
+  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
+  return `canvas_editor=; Path=/api/editor; Max-Age=0; HttpOnly; SameSite=Strict${secure}`;
+}
 export async function hasEditorSession(request, env) {
   if (!env.EDITOR_SESSION_SECRET) return false;
   const cookie = request.headers.get('Cookie') || '';

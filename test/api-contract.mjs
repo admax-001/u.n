@@ -5,7 +5,7 @@ function loadJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return null; }
 }
 
-const root = path.resolve(import.meta.dirname, '../..');
+const root = path.resolve(import.meta.dirname, '..');
 const contracts = [
   ['canvas/data', loadJson(path.join(root, 'test', 'snapshots', 'canvas-data.json'))],
   ['posts', loadJson(path.join(root, 'test', 'snapshots', 'posts.json'))],

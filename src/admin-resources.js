@@ -6,6 +6,7 @@
   const resource=location.pathname.split('/').filter(Boolean).at(-1);
   if(!resources.includes(resource)) return;
   const main=document.querySelector('.admin-main'); if(!main) return;
+  main.querySelector('.admin-unavailable')?.remove();
   document.querySelector('.admin-crud-panel')?.remove();
   const labels={pages:'页面',comments:'评论',assets:'媒体库',readers:'读者',projects:'项目'};
   const panel=document.createElement('section'); panel.className='admin-crud-panel';

@@ -6,8 +6,10 @@
   "scripts": {
     "build": "node scripts/build.js && node scripts/inject-ai.js && node scripts/inject-editor.js && node scripts/inject-admin.js && node scripts/inject-admin-entry.js && node scripts/inject-admin-pages.js && node scripts/inject-admin-auth.js && node scripts/inject-admin-theme.js && node scripts/inject-admin-auth-css.js && node scripts/inject-admin-crud.js && node scripts/inject-admin-terms.js && node scripts/inject-admin-trash.js && node scripts/inject-announcement.js && node scripts/inject-dynamic-post.js && node scripts/inject-markdown-style.js && node scripts/inject-admin-resources.js",
     "dev": "node scripts/build.js && node scripts/inject-ai.js && node scripts/inject-editor.js && node scripts/inject-admin.js && node scripts/inject-admin-entry.js && node scripts/inject-admin-pages.js && node scripts/inject-admin-auth.js && node scripts/inject-admin-theme.js && node scripts/inject-admin-auth-css.js && node scripts/inject-admin-crud.js && node scripts/inject-admin-terms.js && node scripts/inject-admin-trash.js && node scripts/inject-announcement.js && node scripts/inject-dynamic-post.js && node scripts/inject-markdown-style.js && node scripts/inject-admin-resources.js",
+    "deploy:worker": "npx --yes wrangler@4 deploy",
     "deploy:pages": "node scripts/deploy-pages.js",
     "test:contract": "node test/api-contract.mjs",
+    "test:worker": "node test/worker-runtime.mjs",
     "test:preview-auth": "node scripts/verify-admin-auth.mjs"
   },
   "engines": { "node": ">=18" }

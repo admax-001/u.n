@@ -1,52 +1,43 @@
-# Cloudflare Pages D1 preview deployment and auth test
+# Cloudflare Worker D1 preview deployment and auth test
 
 This procedure only targets a **preview** environment. Do not bind a disposable preview database to production. Cloudflare credentials and secrets are not available to repository build scripts; the commands below must be run by an authorized operator in their local terminal or Cloudflare dashboard.
 
-## 1. Create a separate preview D1 database
+## 1. Create and migrate a separate preview D1 database
 
 ```sh
 npx wrangler login
 npx wrangler d1 create nnn-preview
 ```
 
-Record the returned `database_id` privately. Apply both migrations to this preview database:
+Record the returned `database_id` privately. Create the ignored local config copy `wrangler.preview.toml`, change its Worker name, `database_name`, and `database_id` to the preview values, then apply migrations and deploy:
 
 ```sh
-npx wrangler d1 execute nnn-preview --remote --file=migrations/0001_initial_schema.sql
-npx wrangler d1 execute nnn-preview --remote --file=migrations/0002_auth_attempts.sql
-npx wrangler d1 execute nnn-preview --remote --command="SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"
+cp wrangler.toml wrangler.preview.toml
+npx wrangler d1 migrations apply nnn-preview --remote --config wrangler.preview.toml
+npx wrangler deploy --config wrangler.preview.toml
 ```
 
-Confirm the result includes `admin_users` and `auth_attempts`.
+The preview config must retain binding name `DB` and the same `migrations_dir`. Never point it at the production database.
 
-## 2. Bind D1 to the Pages preview environment
+## 2. Add preview-only secrets
 
-In Cloudflare Dashboard, open **Workers & Pages → your Pages project → Settings → Functions → D1 database bindings**. Add the binding to the **Preview** environment only:
-
-- Variable name: `DB`
-- D1 database: `nnn-preview`
-
-Save the binding and trigger a new preview deployment. The repository's `wrangler.toml` contains a local placeholder database ID; do not use that placeholder as a real remote binding. If managing bindings through Wrangler config instead of the dashboard, use the actual ID in an uncommitted environment-specific config and ensure it is scoped to preview.
-
-## 3. Add preview-only secrets
-
-Generate two independent values locally:
+Generate independent values locally and add them to the preview Worker:
 
 ```sh
 openssl rand -base64 48
 openssl rand -base64 48
 ```
 
-In the Pages project **Settings → Variables and Secrets**, add both as **encrypted secrets for Preview only**:
+```sh
+npx wrangler secret put ADMIN_SESSION_SECRET --config wrangler.preview.toml
+npx wrangler secret put ADMIN_BOOTSTRAP_TOKEN --config wrangler.preview.toml
+```
 
-- `ADMIN_SESSION_SECRET`
-- `ADMIN_BOOTSTRAP_TOKEN`
+Do not put these values in `wrangler.toml`, GitHub, source files, browser storage, or command-line arguments.
 
-Do not put these values in `wrangler.toml`, GitHub, build variables, source files, browser storage, or a terminal command argument. Save and redeploy the preview environment so the Functions receive them.
+## 3. Deploy, bootstrap, and test auth
 
-## 4. Bootstrap and test auth on the deployed preview
-
-Use a disposable preview-only test account. The test password previously discussed (`654321`) is weak and must never be used in production. Supply credentials and the bootstrap token through temporary local environment variables; do not commit them. For example, in Bash:
+Deploy the preview Worker with its preview config, then use a disposable preview account. Supply credentials and the bootstrap token through temporary local environment variables; do not commit them. For example, in Bash:
 
 ```sh
 read -r -p 'Preview origin (https://...): ' PREVIEW_ORIGIN
@@ -67,8 +58,8 @@ Expected checks:
 - `/me` with the cookie: HTTP 200 and the test username.
 - Logout: HTTP 200; `/me` after logout: HTTP 401 with code `401001`.
 
-After successful initialization, remove the `ADMIN_BOOTSTRAP_TOKEN` secret from the Preview environment and redeploy. Keep `ADMIN_SESSION_SECRET` configured. If the test password was `654321`, rotate it before exposing any production service; the current auth API has no password-change endpoint, so use a fresh preview database and bootstrap with a strong password for any later environment.
+After successful initialization, remove the preview `ADMIN_BOOTSTRAP_TOKEN` secret. Keep `ADMIN_SESSION_SECRET` configured.
 
 ## Scope and limitations
 
-This repository change provides a repeatable verification script and operator procedure; it cannot create Cloudflare resources, configure dashboard bindings/secrets, or run a real preview test because those actions require the owner's Cloudflare account and credentials. Do not claim deployment succeeded until the script has run successfully against the actual preview URL.
+This procedure cannot create Cloudflare resources or run a remote preview test without the owner's Cloudflare account and credentials. Do not claim deployment succeeded until the script has run successfully against the actual preview URL.

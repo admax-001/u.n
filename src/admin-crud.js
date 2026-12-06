@@ -18,6 +18,7 @@ document.head.append(table);
   if (!document.body.classList.contains('admin-page')) return;
   const main = document.querySelector('.admin-main');
   if (!main) return;
+  if (location.pathname.includes('/posts/trash/')) return;
   const panel = document.createElement('section');
   panel.className = 'admin-crud-panel';
   panel.setAttribute('aria-live', 'polite');

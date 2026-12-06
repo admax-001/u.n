@@ -6,6 +6,8 @@ const out = path.join(root, 'dist');
 const adminRoot = path.join(out, 'admin');
 const assets = path.join(out, 'assets');
 fs.copyFileSync(path.join(root, 'src', 'admin-resources.js'), path.join(assets, 'admin-resources.js'));
+fs.copyFileSync(path.join(root, 'src', 'admin-system.js'), path.join(assets, 'admin-system.js'));
+fs.copyFileSync(path.join(root, 'src', 'site-config.js'), path.join(assets, 'site-config.js'));
 fs.copyFileSync(path.join(root, 'src', 'editor-media.js'), path.join(assets, 'editor-media.js'));
 fs.copyFileSync(path.join(root, 'src', 'markdown-renderer.js'), path.join(assets, 'markdown-renderer.js'));
 
@@ -23,10 +25,35 @@ for (const name of ['pages', 'comments', 'media', 'readers', 'projects']) {
     fs.copyFileSync(template, file);
   }
   let html = fs.readFileSync(file, 'utf8');
+  html = html.replace(/<section class="admin-unavailable">[\s\S]*?<\/section>/, '');
   const scriptTag = '<script src="/assets/admin-resources.js" defer></script>';
   if (!html.includes(scriptTag)) html = html.replace('</body>', `${scriptTag}</body>`);
   fs.writeFileSync(file, html);
 }
+
+for (const name of ['users', 'appearance', 'plugins', 'tools', 'settings', 'maintenance']) {
+  const file = path.join(adminRoot, name, 'index.html');
+  if (!fs.existsSync(file)) continue;
+  let html = fs.readFileSync(file, 'utf8');
+  html = html.replace(/<section class="admin-unavailable">[\s\S]*?<\/section>/, '');
+  const scriptTag = '<script src="/assets/admin-system.js" defer></script>';
+  if (!html.includes(scriptTag)) html = html.replace('</body>', `${scriptTag}</body>`);
+  fs.writeFileSync(file, html);
+}
+
+function injectSiteConfig(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) injectSiteConfig(target);
+    else if (entry.isFile() && entry.name.endsWith('.html')) {
+      let html = fs.readFileSync(target, 'utf8');
+      const tag = '<script src="/assets/site-config.js" defer></script>';
+      if (!html.includes(tag)) html = html.replace('</head>', `${tag}</head>`);
+      fs.writeFileSync(target, html);
+    }
+  }
+}
+injectSiteConfig(out);
 
 const editorPage = path.join(out, 'editor', 'index.html');
 if (fs.existsSync(editorPage)) {

@@ -1,5 +1,7 @@
 'use strict';
 
+import { featureEnabled } from './v1/admin/_plugins.js';
+
 const LIMITS = { bodyBytes: 16_000, question: 3_000, contextItems: 3, contextChars: 1_800, totalContext: 5_000 };
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 12;
@@ -61,7 +63,7 @@ function buildMessages(question, mode, context) {
   ];
 }
 async function callOpenRouter(env, messages, request) {
-  if (!env.OPENROUTER_API_KEY || !env.OPENROUTER_MODEL) throw new Error('OpenRouter 尚未配置，请在 Pages 环境变量中设置 API Key 和模型 ID。');
+  if (!env.OPENROUTER_API_KEY || !env.OPENROUTER_MODEL) throw new Error('OpenRouter 尚未配置，请在 Worker secrets 中设置 API Key 和模型 ID。');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25_000);
   try {
@@ -84,7 +86,7 @@ async function callOpenRouter(env, messages, request) {
   } finally { clearTimeout(timeout); }
 }
 async function callCloudflare(env, messages) {
-  if (!env.AI || typeof env.AI.run !== 'function') throw new Error('Cloudflare Workers AI 尚未绑定。请在 Pages 设置中添加名为 AI 的绑定。');
+  if (!env.AI || typeof env.AI.run !== 'function') throw new Error('Cloudflare Workers AI 尚未绑定。请在 Worker 设置中添加名为 AI 的绑定。');
   const model = env.CF_AI_MODEL;
   if (!model) throw new Error('Cloudflare AI 尚未配置模型，请设置 CF_AI_MODEL。');
   const result = await env.AI.run(model, { messages, max_tokens: 700, temperature: 0.4 });
@@ -95,6 +97,11 @@ async function callCloudflare(env, messages) {
 
 export async function onRequestPost({ request, env }) {
   if (!isSameOrigin(request)) return json({ error: '只接受本站同源请求。' }, 403);
+  try {
+    if (!await featureEnabled(env, 'ai-assistant')) return json({ error: 'AI 阅读助手已由管理员停用。' }, 503);
+  } catch (_) {
+    return json({ error: 'AI 功能状态不可用，请检查 D1 绑定和迁移。' }, 503);
+  }
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ error: '请求必须使用 application/json。' }, 415);
   if (rateLimited(request)) return json({ error: '请求太频繁，请稍后再试。' }, 429);
   const declaredLength = Number(request.headers.get('Content-Length') || 0);
