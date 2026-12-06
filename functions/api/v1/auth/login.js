@@ -1,7 +1,7 @@
 'use strict';
 
 import { ERROR_CODES } from '../_contract.js';
-import { compareSecret, createSessionCookie, error, isLoginRateLimited, json, methodNotAllowed, parseJson, requireDb, sameOrigin, serverError } from './_auth.js';
+import { compareSecret, createSessionCookie, error, isLoginRateLimited, json, methodNotAllowed, parseJson, sameOrigin, serverError } from './_auth.js';
 
 export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return methodNotAllowed('POST');
@@ -23,10 +23,14 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    const db = requireDb(env);
     if (await isLoginRateLimited(request, env)) {
       return error(ERROR_CODES.RATE_LIMITED, '登录尝试次数过多，请 15 分钟后重试。', 429, null, { 'Retry-After': '900' });
     }
+  } catch (_) {
+    return error(ERROR_CODES.SERVER_ERROR, '登录服务暂不可用：请确认当前 Worker 已绑定正确的 D1 数据库，并已应用 migrations/0002_auth_attempts.sql。', 503);
+  }
+
+  try {
     if (!await compareSecret(password, env.ADMIN_PASSWORD)) {
       return error(ERROR_CODES.UNAUTHORIZED, '密码不正确。', 401);
     }

@@ -30,6 +30,26 @@ const missingPassword = await login.json();
 assert.equal(missingPassword.code, 500001);
 assert.match(missingPassword.message, /未读取到 ADMIN_PASSWORD/);
 
+const unavailableDbEnv = {
+  ...env,
+  ADMIN_PASSWORD: 'local-test-password',
+  DB: { prepare() { throw new Error('D1 unavailable'); } },
+};
+const unavailableDbLogin = await handleRequest(new Request('https://example.test/api/v1/auth/login', {
+  method: 'POST',
+  headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ password: unavailableDbEnv.ADMIN_PASSWORD }),
+}), unavailableDbEnv);
+assert.equal(unavailableDbLogin.status, 503);
+assert.match((await unavailableDbLogin.json()).message, /migrations\/0002_auth_attempts\.sql/);
+
+const unavailableAiStatus = await handleRequest(new Request('https://example.test/api/chat', {
+  method: 'POST',
+  headers: { Origin: 'https://example.test', 'Content-Type': 'application/json' },
+}), unavailableDbEnv);
+assert.equal(unavailableAiStatus.status, 503);
+assert.match((await unavailableAiStatus.json()).error, /migrations\/0006_admin_system\.sql/);
+
 const passwordEnv = {
   ...env,
   ADMIN_PASSWORD: 'local-test-password',

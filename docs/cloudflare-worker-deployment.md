@@ -63,8 +63,9 @@ Admin CRUD, user accounts, site settings, built-in feature switches, health chec
 
 ## Troubleshooting
 
-- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_PASSWORD` (8–256 characters), D1 binding, migrations, and that the secret was deployed to the same Worker environment. `ADMIN_SESSION_SECRET` is only required for D1 account authentication.
+- `POST /api/v1/auth/login` returns `503`: verify `ADMIN_PASSWORD` (8–256 characters) is deployed to the active Worker environment. If the response mentions `migrations/0002_auth_attempts.sql`, verify the `DB` binding points to the intended D1 database and apply migrations there with `npx wrangler d1 migrations apply <DATABASE_NAME> --remote --config wrangler.toml`.
 - Login returns `500`: verify the `DB` binding and that all migrations completed against that exact database.
 - Login returns `401`: verify the `ADMIN_PASSWORD` secret in the active Worker environment.
+- `/api/chat` reports that AI feature status is unavailable: verify the Worker `DB` binding and apply `migrations/0006_admin_system.sql` to that same database. This is separate from the Workers AI `AI` binding and model configuration required to generate answers.
 - `/api/...` returns `404`: check that the deployed Worker uses `src/index.js` and the current Wrangler config.
 - `/editor/` reports missing configuration: configure `EDITOR_PASSWORD` and `EDITOR_SESSION_SECRET`; article publishing additionally needs GitHub secrets and repository write permission.

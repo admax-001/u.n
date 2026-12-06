@@ -100,7 +100,7 @@ export async function onRequestPost({ request, env }) {
   try {
     if (!await featureEnabled(env, 'ai-assistant')) return json({ error: 'AI 阅读助手已由管理员停用。' }, 503);
   } catch (_) {
-    return json({ error: 'AI 功能状态不可用，请检查 D1 绑定和迁移。' }, 503);
+    return json({ error: 'AI 功能状态不可用：请确认当前 Worker 的 DB 绑定指向正确数据库，并已应用 migrations/0006_admin_system.sql。' }, 503);
   }
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') return json({ error: '请求必须使用 application/json。' }, 415);
   if (rateLimited(request)) return json({ error: '请求太频繁，请稍后再试。' }, 429);
